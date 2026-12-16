@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-GoldPriceTray —— Windows 任务栏托盘实时金价小工具 (v3.12.0 自安装版)
+GoldPriceTray —— Windows 任务栏托盘实时金价小工具 (v3.13.0 自安装版)
 ==================================================================
 - 托盘图标直接显示实时金价数字（默认**浙商银行积存金**，元/克）
 - 国际金价（美元/盎司）自动按实时汇率换算为人民币计价（元/克）显示
@@ -606,15 +606,13 @@ class HoverCard:
             while True:
                 command = self.commands.get_nowait()
                 if command == "chart":
-                    import chart
+                    from dusk import DuskWindow
                     if self.chart_window and self.chart_window.root.winfo_exists():
-                        if self.chart_window.market != chart.ZHESHANG_CODE:
-                            self.chart_window.switch_market(chart.ZHESHANG_CODE)
                         self.chart_window.root.deiconify()
                         self.chart_window.root.lift()
                         self.chart_window.root.focus_force()
                     else:
-                        self.chart_window = chart.ChartWindow(self.get_quote, master=self.root)
+                        self.chart_window = DuskWindow(self.get_quote, master=self.root)
                 elif command == "uninstall":
                     from tkinter import messagebox
                     if messagebox.askyesno("卸载金价托盘", "将移除程序、自启、快捷方式与设置。确定卸载吗？",
@@ -955,7 +953,7 @@ def set_autostart(enable: bool) -> bool:
 # ---------------- 自安装 / 卸载（单文件移植版） ----------------
 APP_NAME    = "GoldPriceTray"
 APP_TITLE   = "金价托盘 GoldPriceTray"
-APP_VERSION = "3.12.0"
+APP_VERSION = "3.13.0"
 
 RUN_KEY_PATH       = r"Software\Microsoft\Windows\CurrentVersion\Run"
 UNINSTALL_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\GoldPriceTray"

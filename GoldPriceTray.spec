@@ -5,7 +5,7 @@ a = Analysis(
     ['gold_price_tray.py'],
     pathex=[],
     binaries=[],
-    datas=[],
+    datas=[('app.ico', '.')],
     hiddenimports=['chart'],
     hookspath=[],
     hooksconfig={},

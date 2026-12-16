@@ -211,9 +211,9 @@ class ChartWindow:
     W, H = 760, 460
     PAD_L, PAD_R, PAD_T, PAD_B = 62, 20, 46, 36
 
-    def __init__(self, get_quote, master=None):
+    def __init__(self, get_quote, master=None, market=ZHESHANG_CODE):
         self.get_quote = get_quote
-        self.market = ZHESHANG_CODE
+        self.market = market
         self.mode = "day"
         self.data = []
         self.title_line = "加载中…"
@@ -232,7 +232,7 @@ class ChartWindow:
         scale = max(1.0, self.root.winfo_fpixels('1i') / 96.0)
         self.PAD_L, self.PAD_R, self.PAD_T, self.PAD_B = (
             round(value * scale) for value in (62, 20, 46, 36))
-        self.root.title("浙商黄金走势 · GoldPriceTray")
+        self.root.title(f"{CHART_MARKETS[market]}走势 · GoldPriceTray")
         self.root.geometry(f"{round(self.W * scale)}x{round(self.H * scale)}")
         self.root.minsize(round(600 * scale), round(360 * scale))
         self.root.configure(bg="#1e1f22")

@@ -48,5 +48,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/GoldPriceTray_Setup.exe
-          generate_release_notes: true
+          body_path: RELEASE_NOTES.md
           name: ${{ github.ref_name }} · Windows 一键安装包
