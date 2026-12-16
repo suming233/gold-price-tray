@@ -13,6 +13,7 @@ import urllib.parse
 from datetime import datetime
 import tkinter as tk
 from quote_http import open_quote
+from dusk_theme import NAV, PAPER, INK, MUTED, GOLD, GRID, UP, DOWN
 
 # Tk 用字体族名（而非字体文件路径）；跨机器可移植，找不到时 Tk 自动回退默认字体
 FONT_BOLD = "Microsoft YaHei UI"
@@ -231,69 +232,72 @@ class ChartWindow:
         self.root.protocol("WM_DELETE_WINDOW", self.close)
         scale = max(1.0, self.root.winfo_fpixels('1i') / 96.0)
         self.PAD_L, self.PAD_R, self.PAD_T, self.PAD_B = (
-            round(value * scale) for value in (62, 20, 46, 36))
+            round(value * scale) for value in (62, 62, 24, 36))
         self.root.title(f"{CHART_MARKETS[market]}走势 · GoldPriceTray")
         self.root.geometry(f"{round(self.W * scale)}x{round(self.H * scale)}")
         self.root.minsize(round(600 * scale), round(360 * scale))
-        self.root.configure(bg="#1e1f22")
+        self.root.configure(bg=NAV)
         self.root.resizable(True, True)
         self._build()
         self.load_data()
         self._poll_id = self.root.after(80, self._poll)
 
     def _build(self):
-        top = tk.Frame(self.root, bg="#1e1f22")
+        top = tk.Frame(self.root, bg=NAV)
         top.pack(fill="x", padx=10, pady=(10, 4))
-        self.lbl_title = tk.Label(top, text="加载中…", bg="#1e1f22",
-                                  fg="#e8e8e8", font=(FONT_BOLD, 13))
-        self.lbl_title.pack(side="left")
-        self.lbl_price = tk.Label(top, text="", bg="#1e1f22",
+        self.lbl_title = tk.Label(top, text="加载中…", bg=NAV,
+                                  fg=INK, font=(FONT_BOLD, 13))
+        self.lbl_title.pack(anchor="w", padx=8, pady=(2,4))
+        self.lbl_price = tk.Label(top, text="", bg=NAV,
                                   font=(FONT_BOLD, 15))
-        self.lbl_price.pack(side="right")
+        self.lbl_price.configure(font=("Segoe UI Semilight", 25))
+        self.lbl_price.pack(side="left", padx=8)
+        self.lbl_change = tk.Label(top, bg=NAV, font=(FONT_REG, 13))
+        self.lbl_change.pack(side="left", padx=4)
 
-        markets = tk.Frame(self.root, bg="#1e1f22")
+        markets = tk.Frame(self.root, bg=NAV)
         markets.pack(fill="x", padx=10, pady=(0, 4))
         self.market_buttons = {}
         for code, name in CHART_MARKETS.items():
             button = tk.Button(markets, text=name, command=lambda c=code: self.switch_market(c),
-                               relief="flat", padx=12, pady=3,
+                               relief="flat", bd=0, activebackground=GOLD, activeforeground=NAV, padx=12, pady=3,
                                font=(FONT_REG, 10), cursor="hand2")
             button.pack(side="left", padx=(0, 8))
             self.market_buttons[code] = button
 
-        btns = tk.Frame(self.root, bg="#1e1f22")
+        btns = tk.Frame(self.root, bg=NAV)
         btns.pack(fill="x", padx=10)
         self.btn_day = self._mk_btn(btns, "当日分时", "day")
         self.btn_week = self._mk_btn(btns, "近一周", "week")
         self.btn_month = self._mk_btn(btns, "近一月", "month")
         self._refresh_btn_style()
 
-        self.canvas = tk.Canvas(self.root, bg="#1e1f22", highlightthickness=0)
+        self.canvas = tk.Canvas(self.root, bg=PAPER, highlightthickness=0)
         self.canvas.pack(fill="both", expand=True, padx=8, pady=(2, 8))
         self.canvas.bind("<Configure>", lambda e: self.draw())
         self.canvas.bind("<Motion>", self._on_motion)
 
-        self.lbl_status = tk.Label(self.root, text="", bg="#1e1f22",
-                                   fg="#9aa0a6", font=(FONT_REG, 9), anchor="w")
+        self.lbl_status = tk.Label(self.root, text="", bg=NAV,
+                                   fg=MUTED, font=(FONT_REG, 9), anchor="w")
         self.lbl_status.pack(fill="x", padx=12, pady=(0, 6))
 
     def _mk_btn(self, parent, text, mode):
         b = tk.Button(parent, text=text, command=lambda: self.switch(mode),
-                      relief="flat", padx=12, pady=3,
+                      relief="flat", bd=0, activebackground=GOLD, activeforeground=NAV, padx=12, pady=3,
                       font=(FONT_REG, 10), cursor="hand2")
         b.pack(side="left", padx=(0, 8))
         return b
 
     def _refresh_btn_style(self):
         for code, button in self.market_buttons.items():
-            button.configure(bg="#3d4050" if code == self.market else "#2a2b30",
-                             fg="#ffffff" if code == self.market else "#c8c8c8")
+            button.configure(bg="#483d37" if code == self.market else PAPER,
+                             fg=GOLD if code == self.market else MUTED)
         active = {"day": self.btn_day, "week": self.btn_week, "month": self.btn_month}
         for mode, b in active.items():
             if mode == self.mode:
-                b.configure(bg="#3d4050", fg="#ffffff")
+                b.configure(bg="#483d37", fg=GOLD)
             else:
-                b.configure(bg="#2a2b30", fg="#c8c8c8")
+                b.configure(bg=PAPER, fg=MUTED)
 
     def switch_market(self, market):
         if market not in CHART_MARKETS:
@@ -401,7 +405,7 @@ class ChartWindow:
             pct = chg / prev * 100
             prev_line = (prev, f"昨收 {prev:.2f}")
         else:
-            chg = pct = 0
+            chg = pct = None
             prev_line = None
         title = f"{name} 当日分时" if data_date == today else f"{name} 最近交易日 {data_date}"
         return dict(data=list(zip(labels, [p for _, p in rows])), latest=(cur, chg, pct, name),
@@ -465,23 +469,24 @@ class ChartWindow:
         if self.data:
             cur, chg, pct, name = self.latest
             if chg is None:
-                c = "#c8c8c8"
+                c = MUTED
             elif chg > 0:
-                c = "#eb4d4b"
+                c = UP
             elif chg < 0:
-                c = "#2ecc71"
+                c = DOWN
             else:
-                c = "#c8c8c8"
+                c = MUTED
             self.color = c
             self.lbl_price.configure(
-                text=(f"{cur:.2f}   {chg:+.2f} ({pct:+.2f}%)" if chg is not None
-                      else f"{cur:.2f}   涨跌暂无"), fg=c)
+                text=f"{cur:.2f}", fg=INK)
+            self.lbl_change.configure(text=(f"元/克    {chg:+.2f} ({pct:+.2f}%)" if chg is not None else "元/克    涨跌暂无"), fg=c)
             self.lbl_title.configure(text=self.title_line)
             self.lbl_status.configure(
                 text=f"{getattr(self, 'note', CHART_MARKETS[self.market])} · 元/克 · 数据时间 {self.data_time}")
         else:
             self.lbl_title.configure(text=self.title_line)
             self.lbl_price.configure(text="")
+            self.lbl_change.configure(text="")
             self.lbl_status.configure(text=f"{CHART_MARKETS[self.market]} · 元/克")
         self.draw()
 
@@ -492,7 +497,7 @@ class ChartWindow:
         h = max(cv.winfo_height(), 200)
         if not self.data:
             cv.create_text(w / 2, h / 2, text=self.title_line,
-                           fill="#9aa0a6", font=(FONT_REG, 12))
+                           fill=MUTED, font=(FONT_REG, 12))
             return
         prices = [p for _, p in self.data]
         lo, hi = min(prices), max(prices)
@@ -511,9 +516,9 @@ class ChartWindow:
         for i in range(n_y + 1):
             val = hi - span * i / n_y
             y = pt + ch * i / n_y
-            cv.create_line(pl, y, w - pr, y, fill="#2e2f34", width=1)
-            cv.create_text(pl - 8, y, text=f"{val:.0f}", anchor="e",
-                           fill="#9aa0a6", font=(FONT_REG, 9))
+            cv.create_line(pl, y, w - pr, y, fill=GRID, width=1)
+            cv.create_text(pl - 8, y, text=f"{val:.2f}", anchor="e",
+                           fill=MUTED, font=(FONT_REG, 9))
         n = len(self.data)
         max_xticks = 8 if n > 8 else n
         for i in range(max_xticks):
@@ -521,30 +526,33 @@ class ChartWindow:
             lab = self.data[idx][0]
             x = pl + cw * idx / max(1, n - 1)
             cv.create_text(x, pt + ch + 14, text=lab, anchor="n",
-                           fill="#9aa0a6", font=(FONT_REG, 9))
+                           fill=MUTED, font=(FONT_REG, 9))
 
         def px(i): return pl + cw * i / max(1, n - 1)
         def py(v): return pt + ch * (hi - v) / span
 
         if self.prev_line:
             y0 = py(self.prev_line[0])
-            cv.create_line(pl, y0, w - pr, y0, fill="#5a5d66", width=1,
+            cv.create_line(pl, y0, w - pr, y0, fill=GOLD, width=1,
                            dash=(4, 3))
             cv.create_text(w - pr, y0 - 4, text=self.prev_line[1], anchor="ne",
-                           fill="#8a8f98", font=(FONT_REG, 9))
+                           fill=GOLD, font=(FONT_REG, 9))
 
         pts = [(px(i), py(p)) for i, (_, p) in enumerate(self.data)]
         if len(pts) >= 2:
             # 直线直连相邻数据点（不用 smooth，否则会变成偏离数据点的曲线）
             cv.create_line([c for p in pts for c in p], fill=self.color,
                            width=2)
-        step = max(1, n // 60)
-        for i, (x, y) in enumerate(pts):
-            if i % step == 0:
-                r = 3.0
-                cv.create_oval(x - r, y - r, x + r, y + r, fill=self.color,
-                               outline="#1e1f22", width=1)
-        cv.create_rectangle(pl, pt, w - pr, pt + ch, outline="#3a3b40")
+            fill = "#382c36" if self.color == UP else "#243733" if self.color == DOWN else GRID
+            area = cv.create_polygon([(pl, pt+ch), *pts, (pts[-1][0], pt+ch)], fill=fill, outline="")
+            cv.tag_lower(area)
+        x, y = pts[-1]
+        cv.create_oval(x-4, y-4, x+4, y+4, fill=self.color, outline=PAPER)
+        tag = cv.create_text(w-pr+5, y, anchor="w", text=f"{prices[-1]:.2f}",
+                             fill=NAV, font=("Segoe UI Semibold", 9))
+        left, top, right, bottom = cv.bbox(tag)
+        chip = cv.create_rectangle(left-2, top-2, right+2, bottom+2, fill=self.color, outline="")
+        cv.tag_lower(chip, tag)
 
     def _on_motion(self, ev):
         if not self.data:

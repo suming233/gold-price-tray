@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""
-GoldPriceTray —— Windows 任务栏托盘实时金价小工具 (v3.13.0 自安装版)
+GoldPriceTray —— Windows 任务栏托盘实时金价小工具 (v3.13.1 自安装版)
 ==================================================================
 - 托盘图标直接显示实时金价数字（默认**浙商银行积存金**，元/克）
 - 国际金价（美元/盎司）自动按实时汇率换算为人民币计价（元/克）显示
@@ -953,7 +953,7 @@ def set_autostart(enable: bool) -> bool:
 # ---------------- 自安装 / 卸载（单文件移植版） ----------------
 APP_NAME    = "GoldPriceTray"
 APP_TITLE   = "金价托盘 GoldPriceTray"
-APP_VERSION = "3.13.0"
+APP_VERSION = "3.13.1"
 
 RUN_KEY_PATH       = r"Software\Microsoft\Windows\CurrentVersion\Run"
 UNINSTALL_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\GoldPriceTray"

@@ -13,8 +13,7 @@ import chart
 import time
 
 BASE = Path(__file__).resolve().parent
-NAV, PAPER, INK, MUTED = '#191922', '#22222e', '#f4eee6', '#b3adbf'
-GOLD, GRID, UP, DOWN = '#e9c890', '#393746', '#ffa293', '#86dbc0'
+from dusk_theme import NAV, PAPER, INK, MUTED, GOLD, GRID, UP, DOWN
 PERIODS = {'day': '当日分时', 'week': '近一周', 'month': '近一月'}
 
 
